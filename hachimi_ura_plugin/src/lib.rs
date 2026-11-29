@@ -7655,7 +7655,7 @@ fn handle_http(mut stream: std::net::TcpStream) {
         safe_maps_summary()
     } else if path == "/" || path == "/health" {
         format!(
-            r#"{{"status":"ok","version":"{}","endpoints":["/summary","/data","/scenario","/debug/rameninfo","/debug/laststep","/event/recommend","/inherit/compat","/saddle-analysis","/log/turn","/debug/params","/debug/breeders","/debug/cmdinfo","/debug/training_partners","/debug/crashlog","/debug/upload","/debug/dumpclass","/debug/storydata","/debug/ramenfields","/debug/gauge","/debug/gauge2","/debug/ramengains","/debug/paramsincdec","/debug/training_seed","/debug/training_log","/debug/training_log_dl","/update","/update/status","/debug/all","/debug/unique_skills","/debug/mdb_all_tables","/debug/mdb_schema_dump","/debug/hint_gain","/debug/sc_effect","/debug/unique_detail","/debug/table","/debug/push_table","/debug/download_table","/mdb","/carddb","/skilldata","/hall","/saddles","/saddles-dl","/log","/status","/health","/mdb/schema","/mdb/search","/mdb/raw","/mdb/dl_batch","/il2cpp/dump","/il2cpp/call","/il2cpp/tree","/il2cpp/field","/il2cpp/classes","/il2cpp/static","/il2cpp/methods","/il2cpp/disassemble","/il2cpp/disassemble_dl","/il2cpp/disassemble_addr","/il2cpp/disassemble_addr_dl","/il2cpp/dump_all_methods","/il2cpp/dump_all_methods_dl","/il2cpp/search_float","/il2cpp/search_float_dl","/il2cpp/search_int","/il2cpp/search_int_dl","/il2cpp/search_methods","/il2cpp/search_methods_dl","/il2cpp/read_mem","/il2cpp/read_mem_dl","/training/result","/api/sniff","/api/sniff/metadata","/api/sniff/status","/api/sniff/toggle","/api/sniff/clear","/api/sniff/diag","/api/event/choices","/api/event/clear","/debug/hooklog","/debug/hookdiag","/debug/resource_meta_key","/debug/resource_db_keys","/debug/resource_reads","/debug/mem_scan_sqlite","/debug/meta_dump","/action/latest","/seed/history","/seed/stats","/debug/ramen_planner_state","/debug/ramen_participants","/debug/ramen_transition","/debug/ramen_dataset_path","/debug/ramen_formula_targets","/debug/event_reward_targets", "/debug/resource_storage","/debug/resource_meta_schema","/debug/resource_meta_probe", "/debug/resource_crypto_symbols","/debug/resource_meta_dl","/debug/resource_file_dl","/debug/private_file_inventory","/debug/private_file_dl"]}}"#,
+            r#"{{"status":"ok","version":"{}","endpoints":["/summary","/data","/scenario","/debug/rameninfo","/debug/laststep","/event/recommend","/inherit/compat","/inherit/factor_table","/inherit/relation_table","/inherit/win_saddle_table","/inherit/story_succession_flags","/inherit/text_names","/saddle-analysis","/log/turn","/debug/params","/debug/breeders","/debug/cmdinfo","/debug/training_partners","/debug/crashlog","/debug/upload","/debug/dumpclass","/debug/storydata","/debug/ramenfields","/debug/gauge","/debug/gauge2","/debug/ramengains","/debug/paramsincdec","/debug/training_seed","/debug/training_log","/debug/training_log_dl","/update","/update/status","/debug/all","/debug/unique_skills","/debug/mdb_all_tables","/debug/mdb_schema_dump","/debug/hint_gain","/debug/sc_effect","/debug/unique_detail","/debug/table","/debug/push_table","/debug/download_table","/mdb","/carddb","/skilldata","/hall","/saddles","/saddles-dl","/log","/status","/health","/mdb/schema","/mdb/search","/mdb/raw","/mdb/dl_batch","/il2cpp/dump","/il2cpp/call","/il2cpp/tree","/il2cpp/field","/il2cpp/classes","/il2cpp/static","/il2cpp/methods","/il2cpp/disassemble","/il2cpp/disassemble_dl","/il2cpp/disassemble_addr","/il2cpp/disassemble_addr_dl","/il2cpp/dump_all_methods","/il2cpp/dump_all_methods_dl","/il2cpp/search_float","/il2cpp/search_float_dl","/il2cpp/search_int","/il2cpp/search_int_dl","/il2cpp/search_methods","/il2cpp/search_methods_dl","/il2cpp/read_mem","/il2cpp/read_mem_dl","/training/result","/api/sniff","/api/sniff/metadata","/api/sniff/status","/api/sniff/toggle","/api/sniff/clear","/api/sniff/diag","/api/event/choices","/api/event/clear","/debug/hooklog","/debug/hookdiag","/debug/resource_meta_key","/debug/resource_db_keys","/debug/resource_reads","/debug/mem_scan_sqlite","/debug/meta_dump","/action/latest","/seed/history","/seed/stats","/debug/ramen_planner_state","/debug/ramen_participants","/debug/ramen_transition","/debug/ramen_dataset_path","/debug/ramen_formula_targets","/debug/event_reward_targets", "/debug/resource_storage","/debug/resource_meta_schema","/debug/resource_meta_probe", "/debug/resource_crypto_symbols","/debug/resource_meta_dl","/debug/resource_file_dl","/debug/private_file_inventory","/debug/private_file_dl"]}}"#,
             PLUGIN_VERSION
         )
     } else if path == "/scan" {
@@ -8841,6 +8841,22 @@ fn handle_http(mut stream: std::net::TcpStream) {
         unsafe { read_event_recommend() }
     } else if path == "/inherit/compat" {
         unsafe { read_inherit_compat() }
+    } else if path == "/inherit/factor_table" {
+        // v3.29.x: succession_factor 全量因子导出（含名称与星级语义）
+        inherit_factor_table()
+    } else if path == "/inherit/relation_table" {
+        // v3.29.x: succession_relation + member 全量导出
+        inherit_relation_table()
+    } else if path == "/inherit/win_saddle_table" {
+        // v3.29.x: single_mode_wins_saddle 全量导出
+        inherit_win_saddle_table()
+    } else if path == "/inherit/story_succession_flags" {
+        // v3.29.x: single_mode_story_data 继承标记行
+        inherit_story_succession_flags()
+    } else if path == "/inherit/text_names" {
+        // v3.29.x: text_data 按类别导出（默认147=因子名）
+        let category = parse_query(&full_uri, "category");
+        inherit_text_names(&category)
     } else if path == "/saddle-analysis" {
         unsafe { read_win_saddle_analysis() }
     } else if path == "/log/turn" {
@@ -9312,7 +9328,7 @@ fn handle_http(mut stream: std::net::TcpStream) {
         }
     } else {
         format!(
-            r#"{{"error":"not_found","path":"{}","available":["/scan","/data","/status","/health","/scenario","/debug/upload","/debug/rameninfo","/debug/laststep","/event/recommend","/inherit/compat","/saddle-analysis","/log/turn","/log","/debug/params","/fields","/methods","/singletons","/find_method","/classes","/carddb","/skilldata","/hall","/debug/breeders","/debug/cmdinfo","/debug/training_partners","/debug/ramengains","/debug/paramsincdec","/debug/training_seed","/debug/training_log","/debug/training_log_dl","/update","/update/status","/debug/dumpclass","/debug/storydata","/debug/ramenfields","/debug/all","/mdb","/debug/push_table","/debug/download_table","/classes/search/keyword","/mdb/schema","/mdb/search","/mdb/raw","/mdb/dl_batch","/il2cpp/dump","/il2cpp/call","/il2cpp/tree","/il2cpp/field","/il2cpp/classes","/il2cpp/static","/il2cpp/methods","/il2cpp/search_float","/il2cpp/search_float_dl","/il2cpp/search_int","/il2cpp/search_int_dl","/il2cpp/search_methods","/il2cpp/search_methods_dl","/il2cpp/search_methods_page","/il2cpp/read_mem","/il2cpp/read_mem_dl","/training/result","/api/sniff","/api/sniff/metadata","/api/sniff/status","/api/sniff/toggle","/api/sniff/clear","/api/sniff/diag","/api/event/choices","/api/event/clear"]}}"#,
+            r#"{{"error":"not_found","path":"{}","available":["/scan","/data","/status","/health","/scenario","/debug/upload","/debug/rameninfo","/debug/laststep","/event/recommend","/inherit/compat","/inherit/factor_table","/inherit/relation_table","/inherit/win_saddle_table","/inherit/story_succession_flags","/inherit/text_names","/saddle-analysis","/log/turn","/log","/debug/params","/fields","/methods","/singletons","/find_method","/classes","/carddb","/skilldata","/hall","/debug/breeders","/debug/cmdinfo","/debug/training_partners","/debug/ramengains","/debug/paramsincdec","/debug/training_seed","/debug/training_log","/debug/training_log_dl","/update","/update/status","/debug/dumpclass","/debug/storydata","/debug/ramenfields","/debug/all","/mdb","/debug/push_table","/debug/download_table","/classes/search/keyword","/mdb/schema","/mdb/search","/mdb/raw","/mdb/dl_batch","/il2cpp/dump","/il2cpp/call","/il2cpp/tree","/il2cpp/field","/il2cpp/classes","/il2cpp/static","/il2cpp/methods","/il2cpp/search_float","/il2cpp/search_float_dl","/il2cpp/search_int","/il2cpp/search_int_dl","/il2cpp/search_methods","/il2cpp/search_methods_dl","/il2cpp/search_methods_page","/il2cpp/read_mem","/il2cpp/read_mem_dl","/training/result","/api/sniff","/api/sniff/metadata","/api/sniff/status","/api/sniff/toggle","/api/sniff/clear","/api/sniff/diag","/api/event/choices","/api/event/clear"]}}"#,
             path
         )
     };
@@ -15940,6 +15956,291 @@ fn mdb_raw_query(sql: &str) -> String {
         r#"{{"ok":true,"sql":"{}","columns":[{}],"row_count":{},"rows":[{}]}}"#,
         json_escape(&final_sql),
         col_json.join(","),
+        rows.len(),
+        rows.join(",")
+    )
+}
+
+/// /inherit/factor_table — succession_factor 全量因子导出（含名称与星级语义）
+/// SQL 与 Uma_headless tools/headless/export_master_names.py 逐列对齐：
+///   SELECT f.factor_id, f.factor_group_id, f.rarity, f.grade, f.factor_type,
+///          f.effect_group_id, t.text
+///   FROM succession_factor f
+///   LEFT JOIN text_data t ON t.category=147 AND t.[index]=f.factor_id
+/// 语义边界（umamusume-scenario-mechanics evidence 2026-08-07）：
+///   factor_type 1=蓝(五维) 2=红/粉(适性) 3=固有(本体技能继承)
+///   rarity 1/2/3 = ★/★★/★★★；FactorData.get_FactorLv() 实测常为 0，星级必须由
+///   factor_id 关联本表 rarity 读取，不能拿 FactorLv 冒充星级。
+fn inherit_factor_table() -> String {
+    let mdb_path = match find_mdb_path() {
+        Some(p) => p,
+        None => return r#"{"ok":false,"error":"mdb_not_found"}"#.to_string(),
+    };
+    let conn = match Connection::open_with_flags(&mdb_path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+        Ok(c) => c,
+        Err(e) => return format!(r#"{{"ok":false,"error":"open_failed","detail":"{}"}}"#, e),
+    };
+
+    let rows: Vec<String> = match conn.prepare(
+        "SELECT f.factor_id, f.factor_group_id, f.rarity, f.grade, f.factor_type, f.effect_group_id, t.text \
+         FROM succession_factor f \
+         LEFT JOIN text_data t ON t.category=147 AND t.[index]=f.factor_id \
+         ORDER BY f.factor_id",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([], |row| {
+                let factor_id: i64 = row.get(0).unwrap_or(0);
+                let group_id: i64 = row.get(1).unwrap_or(0);
+                let rarity: i64 = row.get(2).unwrap_or(0);
+                let grade: i64 = row.get(3).unwrap_or(0);
+                let factor_type: i64 = row.get(4).unwrap_or(0);
+                let effect_group: i64 = row.get(5).unwrap_or(0);
+                let name: String = row.get(6).unwrap_or_default();
+                let rarity_star = match rarity {
+                    1 => "★",
+                    2 => "★★",
+                    3 => "★★★",
+                    _ => "?",
+                };
+                let type_label = match factor_type {
+                    1 => "蓝(五维)",
+                    2 => "红/粉(适性)",
+                    3 => "固有",
+                    _ => "other",
+                };
+                Ok(format!(
+                    r#"{{"factor_id":{},"factor_group_id":{},"rarity":{},"grade":{},"factor_type":{},"effect_group_id":{},"name":"{}","rarity_star":"{}","factor_type_label":"{}"}}"#,
+                    factor_id, group_id, rarity, grade, factor_type, effect_group,
+                    json_escape(&name), rarity_star, type_label
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"factor_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    format!(
+        r#"{{"ok":true,"source":"current_mdb","table":"succession_factor","row_count":{},"factor_type_labels":{{"1":"蓝(五维)","2":"红/粉(适性)","3":"固有"}},"rarity_note":"rarity 1/2/3=星数；FactorData.get_FactorLv 实测常为0不作星级","rows":[{}]}}"#,
+        rows.len(),
+        rows.join(",")
+    )
+}
+
+/// /inherit/relation_table — succession_relation + succession_relation_member 全量导出
+/// 数据链（/inherit/pair_compat 同源）：member 按 relation_type 归组 → 求交集 →
+/// relation_point 求和。此处直接导出两张底表，供离线复算任意角色对相性。
+fn inherit_relation_table() -> String {
+    let mdb_path = match find_mdb_path() {
+        Some(p) => p,
+        None => return r#"{"ok":false,"error":"mdb_not_found"}"#.to_string(),
+    };
+    let conn = match Connection::open_with_flags(&mdb_path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+        Ok(c) => c,
+        Err(e) => return format!(r#"{{"ok":false,"error":"open_failed","detail":"{}"}}"#, e),
+    };
+
+    let relations: Vec<String> = match conn.prepare(
+        "SELECT relation_type, relation_point FROM succession_relation ORDER BY relation_type",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([], |row| {
+                let rtype: i64 = row.get(0).unwrap_or(0);
+                let point: i64 = row.get(1).unwrap_or(0);
+                Ok(format!(
+                    r#"{{"relation_type":{},"relation_point":{}}}"#,
+                    rtype, point
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"relation_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    let members: Vec<String> = match conn.prepare(
+        "SELECT relation_type, chara_id FROM succession_relation_member ORDER BY relation_type, chara_id",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([], |row| {
+                let rtype: i64 = row.get(0).unwrap_or(0);
+                let chara_id: i64 = row.get(1).unwrap_or(0);
+                Ok(format!(
+                    r#"{{"relation_type":{},"chara_id":{}}}"#,
+                    rtype, chara_id
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"member_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    format!(
+        r#"{{"ok":true,"source":"current_mdb","tables":["succession_relation","succession_relation_member"],"relation_count":{},"member_count":{},"semantics":"基础相性=两者共有群组 relation_point 之和；完整相性另加胜鞍交集x3（见 /inherit/win_saddle_table）","relations":[{}],"members":[{}]}}"#,
+        relations.len(),
+        members.len(),
+        relations.join(","),
+        members.join(",")
+    )
+}
+
+/// /inherit/win_saddle_table — single_mode_wins_saddle 全量导出
+/// 相性加成 S(XY) 数据源：双方胜鞍 relation_group 交集 × 3 分；
+/// win_saddle_type=0 的三冠套装不算（与单场 G1 type=3 重复）。
+fn inherit_win_saddle_table() -> String {
+    let mdb_path = match find_mdb_path() {
+        Some(p) => p,
+        None => return r#"{"ok":false,"error":"mdb_not_found"}"#.to_string(),
+    };
+    let conn = match Connection::open_with_flags(&mdb_path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+        Ok(c) => c,
+        Err(e) => return format!(r#"{{"ok":false,"error":"open_failed","detail":"{}"}}"#, e),
+    };
+
+    let saddles: Vec<String> = match conn.prepare(
+        "SELECT id, relation_group_id, win_saddle_type FROM single_mode_wins_saddle ORDER BY id",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([], |row| {
+                let id: i64 = row.get(0).unwrap_or(0);
+                let group: i64 = row.get(1).unwrap_or(0);
+                let wtype: i64 = row.get(2).unwrap_or(0);
+                Ok(format!(
+                    r#"{{"id":{},"relation_group_id":{},"win_saddle_type":{}}}"#,
+                    id, group, wtype
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"saddle_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    format!(
+        r#"{{"ok":true,"source":"current_mdb","table":"single_mode_wins_saddle","row_count":{},"semantics":"S(XY)=双方胜鞍 relation_group 交集 x3 分；win_saddle_type=0 三冠套装不计入（与单场G1 type=3重复）","rows":[{}]}}"#,
+        saddles.len(),
+        saddles.join(",")
+    )
+}
+
+/// /inherit/story_succession_flags — single_mode_story_data 中 show_succession != 0 的行
+/// 剧本故事里带继承标记（继承事件触发位）的条目，供继承事件审计。
+fn inherit_story_succession_flags() -> String {
+    let mdb_path = match find_mdb_path() {
+        Some(p) => p,
+        None => return r#"{"ok":false,"error":"mdb_not_found"}"#.to_string(),
+    };
+    let conn = match Connection::open_with_flags(&mdb_path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+        Ok(c) => c,
+        Err(e) => return format!(r#"{{"ok":false,"error":"open_failed","detail":"{}"}}"#, e),
+    };
+
+    let rows: Vec<String> = match conn.prepare(
+        "SELECT id, card_id, card_chara_id, story_id, short_story_id, show_succession \
+         FROM single_mode_story_data WHERE show_succession != 0 ORDER BY id",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([], |row| {
+                let id: i64 = row.get(0).unwrap_or(0);
+                let card_id: i64 = row.get(1).unwrap_or(0);
+                let card_chara_id: i64 = row.get(2).unwrap_or(0);
+                let story_id: i64 = row.get(3).unwrap_or(0);
+                let short_story_id: i64 = row.get(4).unwrap_or(0);
+                let show_succession: i64 = row.get(5).unwrap_or(0);
+                Ok(format!(
+                    r#"{{"id":{},"card_id":{},"card_chara_id":{},"story_id":{},"short_story_id":{},"show_succession":{}}}"#,
+                    id, card_id, card_chara_id, story_id, short_story_id, show_succession
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"story_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    format!(
+        r#"{{"ok":true,"source":"current_mdb","table":"single_mode_story_data","filter":"show_succession != 0","row_count":{},"rows":[{}]}}"#,
+        rows.len(),
+        rows.join(",")
+    )
+}
+
+/// /inherit/text_names?category=N — text_data 按类别导出（默认 147=因子名）
+/// 常用类别：147=因子名、4=卡名、47=技能名、23=交换道具名。
+fn inherit_text_names(category: &str) -> String {
+    let cat: i64 = if category.is_empty() {
+        147
+    } else {
+        match category.trim().parse::<i64>() {
+            Ok(v) => v,
+            Err(_) => return format!(
+                r#"{{"ok":false,"error":"invalid_category","detail":"{}"}}"#,
+                json_escape(category)
+            ),
+        }
+    };
+    let mdb_path = match find_mdb_path() {
+        Some(p) => p,
+        None => return r#"{"ok":false,"error":"mdb_not_found"}"#.to_string(),
+    };
+    let conn = match Connection::open_with_flags(&mdb_path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+        Ok(c) => c,
+        Err(e) => return format!(r#"{{"ok":false,"error":"open_failed","detail":"{}"}}"#, e),
+    };
+
+    let rows: Vec<String> = match conn.prepare(
+        "SELECT [index], text FROM text_data WHERE category = ? ORDER BY [index]",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map([cat], |row| {
+                let idx: i64 = row.get(0).unwrap_or(0);
+                let text: String = row.get(1).unwrap_or_default();
+                Ok(format!(
+                    r#"{{"index":{},"text":"{}"}}"#,
+                    idx,
+                    json_escape(&text)
+                ))
+            })
+            .ok()
+            .map(|iter| iter.filter_map(|r| r.ok()).collect())
+            .unwrap_or_default(),
+        Err(e) => {
+            return format!(
+                r#"{{"ok":false,"error":"text_query_failed","detail":"{}"}}"#,
+                e
+            )
+        }
+    };
+
+    format!(
+        r#"{{"ok":true,"source":"current_mdb","table":"text_data","category":{},"row_count":{},"rows":[{}]}}"#,
+        cat,
         rows.len(),
         rows.join(",")
     )
