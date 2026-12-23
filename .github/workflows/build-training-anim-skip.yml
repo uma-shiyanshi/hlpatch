@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           python3 scripts/run_generated_succession_l_cumulative.py
           python3 tooling/apply_turn_event_json_export.py
-          python3 scripts/apply_signup_plaintext_observer.py || true
+          python3 scripts/apply_signup_plaintext_observer.py
           cargo generate-lockfile --manifest-path hachimi_ura_plugin/Cargo.toml
           python3 scripts/apply_training_anim_skip.py
           FIRST=$(sha256sum hachimi_ura_plugin/src/lib.rs | cut -d' ' -f1)
